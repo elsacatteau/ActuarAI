@@ -18,16 +18,16 @@ AGE_MAX = 120
 
 
 def charger_table_tgf05(chemin_csv="tgf05.csv"):
-    """Charge une table TGF05 (colonnes : age, generation, lx) si disponible."""
     try:
-        df_table = pd.read_csv(chemin_csv)
+        df_table = pd.read_csv(chemin_csv, sep=";")
+        df_table["age"] = df_table["age"].astype(int)
+        df_table["generation"] = df_table["generation"].astype(int)
+        df_table["lx"] = df_table["lx"].astype(float)
         return df_table
     except FileNotFoundError:
         return None
 
-
 def probabilite_survie(age_debut, duree, generation, table_tgf05=None):
-    """Calcule _duree p_{age_debut} pour une génération donnée."""
     if duree <= 0:
         return 1.0
     if age_debut + duree >= AGE_MAX:
