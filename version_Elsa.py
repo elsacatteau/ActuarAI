@@ -16,30 +16,200 @@ TAUX_DISPONIBLES = [0.0, 0.005, 0.01, 0.015, 0.02, 0.025]
 MONTANTS_A_DISPONIBLES = [50, 100, 200, 400, 800, 1000, 2000]
 AGE_MAX = 120
 
+st.set_page_config(page_title="Rente viagère", layout="wide")
 
+
+def appliquer_style_web():
+    st.markdown(
+        """
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+        :root {
+            --nuit: #1b1f4b;
+            --framboise: #c41e78;
+            --framboise-fonce: #9e1760;
+            --turquoise: #0f8f82;
+            --fond: #f4f6fc;
+            --trait: #d9def0;
+            --encre-douce: #4b5278;
+            --police-titre: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+            --police-texte: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .stApp { background-color: var(--fond); }
+        header[data-testid="stHeader"] { background: transparent; }
+        footer { visibility: hidden; }
+        .block-container { padding-top: 2.5rem !important; max-width: 1180px !important; }
+        .stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp button, .stApp textarea {
+            font-family: var(--police-texte) !important;
+        }
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
+            font-family: var(--police-titre) !important;
+            color: var(--nuit);
+            letter-spacing: -0.01em;
+        }
+
+        .hero-banner {
+            background: var(--nuit);
+            border-radius: 18px;
+            padding: 1.9rem 2.4rem;
+            margin-bottom: 1.75rem;
+        }
+        .hero-banner h1 {
+            margin: 0 !important;
+            padding: 0 !important;
+            font-size: 2.1rem;
+            line-height: 1.1;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff !important;
+        }
+        .hero-banner p {
+            margin: 0.7rem 0 0 0;
+            max-width: 48rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #c9cef0 !important;
+        }
+
+        .section-bubble {
+            font-family: var(--police-titre);
+            color: var(--nuit);
+            font-weight: 800;
+            font-size: 1.85rem;
+            letter-spacing: -0.02em;
+            margin: 0.2rem 0 1rem 0;
+        }
+
+        [data-testid="stWidgetLabel"] p {
+            color: var(--encre-douce);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        div[data-baseweb="input"], div[data-baseweb="base-input"] { border-radius: 10px !important; }
+        div[data-baseweb="input"]:focus-within {
+            border-color: var(--framboise) !important;
+            box-shadow: 0 0 0 1px var(--framboise);
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            background-color: #ffffff;
+            border-color: var(--trait) !important;
+            border-radius: 14px !important;
+        }
+
+        div.stButton > button[kind="primary"],
+        div.stDownloadButton > button[kind="primary"] {
+            background-color: var(--framboise) !important;
+            border: none !important;
+            color: #ffffff !important;
+            border-radius: 999px !important;
+            padding: 0.65rem 2rem !important;
+            font-weight: 600 !important;
+            font-size: 1rem !important;
+            transition: background-color 0.15s ease;
+        }
+        div.stButton > button[kind="primary"] p,
+        div.stDownloadButton > button[kind="primary"] p { color: #ffffff !important; }
+        div.stButton > button[kind="primary"]:hover,
+        div.stDownloadButton > button[kind="primary"]:hover { background-color: var(--framboise-fonce) !important; }
+        div.stButton > button[kind="primary"]:focus-visible,
+        div.stDownloadButton > button[kind="primary"]:focus-visible { outline: 3px solid var(--nuit); outline-offset: 2px; }
+
+        div[data-baseweb="tab-list"] { gap: 0.5rem; }
+        button[data-baseweb="tab"] p {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--encre-douce);
+        }
+        button[data-baseweb="tab"][aria-selected="true"] p { color: var(--nuit); }
+        div[data-baseweb="tab-highlight"] { background-color: var(--framboise) !important; height: 3px !important; }
+        div[data-baseweb="tab-border"] { background-color: var(--trait) !important; }
+
+        div[data-testid="stMetric"] {
+            background: #ffffff !important;
+            border: 1px solid var(--trait) !important;
+            border-left: 6px solid var(--nuit) !important;
+            border-radius: 14px !important;
+            padding: 18px 22px !important;
+        }
+        [data-testid="stColumn"]:nth-child(2) div[data-testid="stMetric"],
+        [data-testid="column"]:nth-child(2) div[data-testid="stMetric"] {
+            border-left-color: var(--framboise) !important;
+        }
+        [data-testid="stColumn"]:nth-child(3) div[data-testid="stMetric"],
+        [data-testid="column"]:nth-child(3) div[data-testid="stMetric"] {
+            border-left-color: var(--turquoise) !important;
+        }
+        [data-testid="stColumn"]:nth-child(4) div[data-testid="stMetric"],
+        [data-testid="column"]:nth-child(4) div[data-testid="stMetric"] {
+            border-left-color: #6366f1 !important;
+        }
+        div[data-testid="stMetricLabel"] p {
+            color: var(--encre-douce) !important;
+            font-weight: 600 !important;
+            font-size: 0.95rem !important;
+        }
+        div[data-testid="stMetricValue"] div {
+            font-family: var(--police-titre) !important;
+            color: var(--nuit) !important;
+            font-size: 1.9rem !important;
+            font-weight: 800 !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        div[data-testid="stDataFrame"] {
+            border: 1px solid var(--trait);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        </style>
+
+        <div class="hero-banner">
+            <div>
+                <h1>Rente viagère temporaire et différée</h1>
+                <p> Calcul actuariel (TGF05) et estimation par Machine Learning</p>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def eur(x, d=2):
+    return f"{x:,.{d}f}".replace(",", " ").replace(".", ",") + " €"
+
+
+@st.cache_data
 def charger_table_tgf05(chemin_csv="tgf05.csv"):
+    """Charge la table TGF05 et construit un index rapide (generation, age) -> lx."""
     try:
         df_table = pd.read_csv(chemin_csv, sep=";")
         df_table["age"] = df_table["age"].astype(int)
         df_table["generation"] = df_table["generation"].astype(int)
         df_table["lx"] = df_table["lx"].astype(float)
-        return df_table
+        lookup_lx = {
+            (int(row.generation), int(row.age)): float(row.lx)
+            for row in df_table.itertuples(index=False)
+        }
+        return df_table, lookup_lx
     except FileNotFoundError:
-        return None
+        return None, {}
 
-def probabilite_survie(age_debut, duree, generation, table_tgf05=None):
+
+def probabilite_survie(age_debut, duree, generation, lookup_lx=None):
+    """Calcule _duree p_{age_debut} pour une génération donnée."""
     if duree <= 0:
         return 1.0
     if age_debut + duree >= AGE_MAX:
         return 0.0
 
-    if table_tgf05 is not None:
-        sub = table_tgf05[table_tgf05["generation"] == generation]
-        if not sub.empty:
-            lx_0 = sub.loc[sub["age"] == age_debut, "lx"]
-            lx_k = sub.loc[sub["age"] == age_debut + duree, "lx"]
-            if not lx_0.empty and not lx_k.empty and float(lx_0.iloc[0]) > 0:
-                return float(lx_k.iloc[0]) / float(lx_0.iloc[0])
+    if lookup_lx:
+        lx_0 = lookup_lx.get((int(generation), int(age_debut)))
+        lx_k = lookup_lx.get((int(generation), int(age_debut + duree)))
+        if lx_0 is not None and lx_k is not None and lx_0 > 0.0:
+            return float(lx_k / lx_0)
+        return 0.0
 
     # Approximation paramétrique générationnelle de secours si le CSV TGF05 est absent
     effet_generation = np.clip((generation - 1980) * 0.0008, -0.02, 0.03)
@@ -48,22 +218,23 @@ def probabilite_survie(age_debut, duree, generation, table_tgf05=None):
     return float(np.prod(1.0 - taux_ajuste))
 
 
-def calculer_prime_unique(x, n, i, A, m_prime, generation, table_tgf05=None):
+def calculer_prime_unique(x, n, i, A, m_prime, generation, lookup_lx=None):
     """Calcule la prime unique d'une rente temporaire (n) et différée (m') à terme échu."""
     v = 1.0 / (1.0 + i)
     actualisation_survie = 0.0
     for k in range(m_prime + 1, m_prime + n + 1):
-        px = probabilite_survie(x, k, generation, table_tgf05)
+        px = probabilite_survie(x, k, generation, lookup_lx)
         actualisation_survie += (v ** k) * px
     return float(A * actualisation_survie)
 
 
-def calculer_prime_annuelle(x, m, n, i, A, m_prime, generation, table_tgf05=None):
+def calculer_prime_annuelle(x, m, n, i, A, m_prime, generation, lookup_lx=None, prime_unique=None):
     """Calcule la prime annuelle constante payable en début d'année sur m années."""
-    prime_unique = calculer_prime_unique(x, n, i, A, m_prime, generation, table_tgf05)
+    if prime_unique is None:
+        prime_unique = calculer_prime_unique(x, n, i, A, m_prime, generation, lookup_lx)
     v = 1.0 / (1.0 + i)
     facteur_primes = sum(
-        (v ** j) * probabilite_survie(x, j, generation, table_tgf05)
+        (v ** j) * probabilite_survie(x, j, generation, lookup_lx)
         for j in range(m)
     )
     if facteur_primes <= 0:
@@ -71,7 +242,7 @@ def calculer_prime_annuelle(x, m, n, i, A, m_prime, generation, table_tgf05=None
     return float(prime_unique / facteur_primes)
 
 
-def calculer_provision_prospective(x, m, n, i, A, m_prime, generation, t, table_tgf05=None):
+def calculer_provision_prospective(x, m, n, i, A, m_prime, generation, t, lookup_lx=None, prime_annuelle=None):
     """Calcule la provision mathématique prospective à l'instant t (en années)."""
     t = max(0, int(t))
     age_t = x + t
@@ -79,7 +250,8 @@ def calculer_provision_prospective(x, m, n, i, A, m_prime, generation, t, table_
         return 0.0
 
     v = 1.0 / (1.0 + i)
-    prime_annuelle = calculer_prime_annuelle(x, m, n, i, A, m_prime, generation, table_tgf05)
+    if prime_annuelle is None:
+        prime_annuelle = calculer_prime_annuelle(x, m, n, i, A, m_prime, generation, lookup_lx)
 
     debut_prestations = max(t + 1, m_prime + 1)
     fin_prestations = m_prime + n
@@ -87,7 +259,7 @@ def calculer_provision_prospective(x, m, n, i, A, m_prime, generation, t, table_
     if debut_prestations <= fin_prestations:
         for k in range(debut_prestations, fin_prestations + 1):
             duree_restante = k - t
-            px_futur = probabilite_survie(age_t, duree_restante, generation, table_tgf05)
+            px_futur = probabilite_survie(age_t, duree_restante, generation, lookup_lx)
             va_prestations_futures += (v ** duree_restante) * px_futur
     va_prestations_futures *= A
 
@@ -95,14 +267,14 @@ def calculer_provision_prospective(x, m, n, i, A, m_prime, generation, t, table_
     if t < m:
         for j in range(t, m):
             duree_prime = j - t
-            px_prime = probabilite_survie(age_t, duree_prime, generation, table_tgf05)
+            px_prime = probabilite_survie(age_t, duree_prime, generation, lookup_lx)
             va_primes_futures += (v ** duree_prime) * px_prime
         va_primes_futures *= prime_annuelle
 
     return float(va_prestations_futures - va_primes_futures)
 
 
-def generer_dataset(taille_n, seed=42, table_tgf05=None, annee_reference=2026):
+def generer_dataset(taille_n, seed=42, lookup_lx=None, annee_reference=2026):
     """Génère un jeu de données de taille taille_n avec primes et provision à t=1."""
     rng = np.random.default_rng(seed)
     lignes = []
@@ -118,10 +290,12 @@ def generer_dataset(taille_n, seed=42, table_tgf05=None, annee_reference=2026):
         # Génération cohérente avec l'âge et l'année de référence
         generation = int(annee_reference - x + rng.integers(-5, 6))
 
-        p_unique = calculer_prime_unique(x, n, i, A, m_prime, generation, table_tgf05)
-        p_annuelle = calculer_prime_annuelle(x, m, n, i, A, m_prime, generation, table_tgf05)
+        p_unique = calculer_prime_unique(x, n, i, A, m_prime, generation, lookup_lx)
+        p_annuelle = calculer_prime_annuelle(
+            x, m, n, i, A, m_prime, generation, lookup_lx, prime_unique=p_unique
+        )
         provision_t1 = calculer_provision_prospective(
-            x, m, n, i, A, m_prime, generation, t=1, table_tgf05=table_tgf05
+            x, m, n, i, A, m_prime, generation, t=1, lookup_lx=lookup_lx, prime_annuelle=p_annuelle
         )
 
         lignes.append({
@@ -171,6 +345,7 @@ def entrainer_modeles(df):
                 ("reg", RandomForestRegressor(
                     n_estimators=120,
                     max_depth=10,
+                    n_jobs=-1,
                     random_state=42
                 ))
             ]),
@@ -243,47 +418,86 @@ def predire_avec_ml(resultats_ml, params_contrat, annee_reference=2026):
 
 
 def afficher_interface():
-    """Configure et affiche l'interface Streamlit minimaliste."""
-    st.set_page_config(page_title="ActuarAI", layout="wide")
-    st.title("ActuarAI — Rente viagère temporaire et différée")
+    """Configure et affiche l'interface Streamlit."""
+    appliquer_style_web()
+    st.markdown('<div class="section-bubble">Paramètres du contrat et du dataset</div>', unsafe_allow_html=True)
 
-    table_tgf05 = charger_table_tgf05("tgf05.csv")
-    if table_tgf05 is None:
+    df_table, lookup_lx = charger_table_tgf05("tgf05.csv")
+    if df_table is None:
         st.info("Fichier `tgf05.csv` non trouvé : utilisation d'une table générationnelle de secours.")
 
-    st.subheader("Paramètres du jeu de données et du contrat")
+    with st.container(border=True):
+        st.subheader("Paramètres d'entrée")
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            taille_n = st.slider("Taille du dataset N", min_value=5, max_value=200, value=120, step=5)
+            x = st.selectbox("Âge x", AGES_DISPONIBLES, index=1)
+            m = st.selectbox("Nombre de primes m", M_PRIMES_DISPONIBLES, index=2)
+        with col2:
+            n = st.selectbox("Nombre de rentes n", N_RENTES_DISPONIBLES, index=2)
+            m_prime = st.selectbox("Différé m'", M_DIFFERE_DISPONIBLES, index=2)
+            i = st.selectbox("Taux technique i", TAUX_DISPONIBLES, index=2)
+        with col3:
+            A = st.selectbox("Montant annuel de rente A", MONTANTS_A_DISPONIBLES, index=4)
+            t_prov = st.number_input("Instant t de provision (années)", min_value=0, max_value=80, value=1, step=1)
+            seed = st.number_input("Graine aléatoire", min_value=0, max_value=9999, value=42, step=1)
 
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        taille_n = st.slider("Taille du dataset N", min_value=5, max_value=200, value=120, step=5)
-        x = st.selectbox("Âge x", AGES_DISPONIBLES, index=1)
-        m = st.selectbox("Nombre de primes m", M_PRIMES_DISPONIBLES, index=2)
-    with col2:
-        n = st.selectbox("Nombre de rentes n", N_RENTES_DISPONIBLES, index=2)
-        m_prime = st.selectbox("Différé m'", M_DIFFERE_DISPONIBLES, index=2)
-        i = st.selectbox("Taux technique i", TAUX_DISPONIBLES, index=2)
-    with col3:
-        A = st.selectbox("Montant annuel de rente A", MONTANTS_A_DISPONIBLES, index=4)
-        t_prov = st.number_input("Instant t de provision (années)", min_value=0, max_value=80, value=1, step=1)
-        seed = st.number_input("Graine aléatoire", min_value=0, max_value=9999, value=42, step=1)
+        if st.button("Calculer et entraîner les modèles", type="primary"):
+            with st.spinner("Génération du dataset, entraînement des modèles ML et calculs actuariels en cours..."):
+                generation = 2026 - x
+                df_dataset = generer_dataset(taille_n=taille_n, seed=int(seed), lookup_lx=lookup_lx)
+                resultats_ml = entrainer_modeles(df_dataset)
 
-    lancer = st.button("Calculer et entraîner les modèles")
+                actu_unique = calculer_prime_unique(x, n, i, A, m_prime, generation, lookup_lx)
+                actu_annuelle = calculer_prime_annuelle(
+                    x, m, n, i, A, m_prime, generation, lookup_lx, prime_unique=actu_unique
+                )
+                actu_prov_t = calculer_provision_prospective(
+                    x, m, n, i, A, m_prime, generation, t=int(t_prov), lookup_lx=lookup_lx, prime_annuelle=actu_annuelle
+                )
 
-    if lancer:
-        generation = 2026 - x
-        df_dataset = generer_dataset(taille_n=taille_n, seed=int(seed), table_tgf05=table_tgf05)
-        resultats_ml = entrainer_modeles(df_dataset)
+                params_contrat = {"x": x, "m": m, "n": n, "i": i, "A": A, "m_prime": m_prime}
+                preds_ml = predire_avec_ml(resultats_ml, params_contrat)
 
-        actu_unique = calculer_prime_unique(x, n, i, A, m_prime, generation, table_tgf05)
-        actu_annuelle = calculer_prime_annuelle(x, m, n, i, A, m_prime, generation, table_tgf05)
-        actu_prov_t = calculer_provision_prospective(
-            x, m, n, i, A, m_prime, generation, t=int(t_prov), table_tgf05=table_tgf05
-        )
+            st.session_state["derniers_resultats"] = {
+                "taille_n": taille_n,
+                "t_prov": int(t_prov),
+                "df_dataset": df_dataset,
+                "resultats_ml": resultats_ml,
+                "actu_unique": actu_unique,
+                "actu_annuelle": actu_annuelle,
+                "actu_prov_t": actu_prov_t,
+                "preds_ml": preds_ml,
+            }
 
-        params_contrat = {"x": x, "m": m, "n": n, "i": i, "A": A, "m_prime": m_prime}
-        preds_ml = predire_avec_ml(resultats_ml, params_contrat)
+    if "derniers_resultats" not in st.session_state:
+        return
 
-        st.subheader("Comparaison Actuariel vs Machine Learning")
+    res = st.session_state["derniers_resultats"]
+    actu_unique = res["actu_unique"]
+    actu_annuelle = res["actu_annuelle"]
+    actu_prov_t = res["actu_prov_t"]
+    preds_ml = res["preds_ml"]
+    resultats_ml = res["resultats_ml"]
+    df_dataset = res["df_dataset"]
+    t_prov_aff = res["t_prov"]
+    taille_n_aff = res["taille_n"]
+
+    st.markdown("")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Prime unique (Actu)", eur(actu_unique))
+    m2.metric("Prime annuelle (Actu)", eur(actu_annuelle))
+    m3.metric(f"Provision t={t_prov_aff} (Actu)", eur(actu_prov_t))
+    m4.metric("Taille dataset N", f"{taille_n_aff}")
+
+    st.markdown("")
+    tab1, tab2, tab3 = st.tabs([
+        "Comparaison Actuariel vs ML",
+        "Scores des modèles",
+        "Dataset généré",
+    ])
+
+    with tab1:
         lignes_comparaison = []
         for modele in ["Random Forest", "Gradient Boosting"]:
             ml_u = preds_ml["prime_unique"][modele]
@@ -297,13 +511,13 @@ def afficher_interface():
                 "Prime annuelle (Actu)": round(actu_annuelle, 4),
                 "Prime annuelle (ML)": round(ml_a, 4),
                 "Écart prime annuelle": round(ml_a - actu_annuelle, 4),
-                f"Provision t={t_prov} (Actu)": round(actu_prov_t, 4),
+                f"Provision t={t_prov_aff} (Actu)": round(actu_prov_t, 4),
                 "Provision (ML)": round(ml_p, 4),
                 "Écart provision": round(ml_p - actu_prov_t, 4),
             })
         st.dataframe(pd.DataFrame(lignes_comparaison), use_container_width=True)
 
-        st.subheader("Scores des modèles ML")
+    with tab2:
         lignes_scores = []
         for cible, info in resultats_ml.items():
             for modele, metriques in info["scores"].items():
@@ -317,7 +531,7 @@ def afficher_interface():
                 })
         st.dataframe(pd.DataFrame(lignes_scores), use_container_width=True)
 
-        st.subheader("Aperçu du dataset généré")
-        st.dataframe(df_dataset.head(20), use_container_width=True)
+    with tab3:
+        st.dataframe(df_dataset, use_container_width=True)
 
 afficher_interface()
