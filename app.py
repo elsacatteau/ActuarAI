@@ -287,30 +287,6 @@ def figure_relations(df):
     return fig
 
 
-def figure_correlations(df):
-    """Matrice de corrélation de Pearson entre paramètres et grandeurs actuarielles."""
-    colonnes = [
-        "x", "m", "n", "m_prime", "i", "A", "generation", "t",
-        "prime_unique", "prime_annuelle", "provision",
-    ]
-    corr = df[colonnes].corr()
-    fig, ax = plt.subplots(figsize=(6.8, 5.4))
-    image = ax.imshow(corr.values, cmap="RdBu_r", vmin=-1, vmax=1)
-    ax.set_xticks(range(len(colonnes)))
-    ax.set_xticklabels(colonnes, rotation=45, ha="right", fontsize=8)
-    ax.set_yticks(range(len(colonnes)))
-    ax.set_yticklabels(colonnes, fontsize=8)
-    for ligne in range(len(colonnes)):
-        for colonne in range(len(colonnes)):
-            valeur = corr.values[ligne, colonne]
-            if not np.isnan(valeur):
-                ax.text(colonne, ligne, f"{valeur:.2f}", ha="center", va="center", fontsize=6.2,
-                        color="white" if abs(valeur) > 0.55 else NUIT)
-    fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04)
-    ax.set_title("Corrélations (Pearson)", fontsize=11, fontweight="bold", color=NUIT, pad=10)
-    ax.tick_params(colors=ENCRE_DOUCE)
-    fig.tight_layout()
-    return fig
 
 
 def _charger_resultats_hp() -> pd.DataFrame | None:
@@ -323,68 +299,18 @@ def _charger_resultats_hp() -> pd.DataFrame | None:
         return None
 
 
-GUIDE_ACTUARAI = r"""
-**À quoi sert l'application ?** ActuarAI calcule le prix actuariel (**prime unique**, **prime annuelle**) et la **réserve prospective** d'une rente viagère temporaire et différée sous table de mortalité **TGF05**, puis compare ces montants aux prédictions de trois modèles de **Machine Learning** (**Random Forest**, **Gradient Boosting** et **Ridge polynomial**) entraînés sur un dataset simulé de $N$ contrats (de 1 à 200).
-
-**Utiliser l'application pas à pas :**
-1. Renseignez la **taille du dataset simulé ($N$)** (de 1 à 200) et les paramètres du contrat : âge $x$, nombre de primes $m$, différé $m'$, durée maximale de rente $n$, taux technique $i$, montant annuel de rente $A$, instant d'observation $t$ de la réserve (entre $1$ et $\max(m, m'+n)$), génération et graine aléatoire.
-2. Si besoin, ajustez les réglages dans l'encart **Réglage avancé des modèles ML**.
-3. Cliquez sur **Calculer et entraîner les modèles**, parcourez les 4 onglets (**Comparaison Actuariel vs ML**, **Paramètres & scores ML**, **Courbe d'apprentissage** et **Dataset généré**) et téléchargez les exports CSV si besoin.
-
-**Modélisation actuarielle et Machine Learning :**
-- **Actualisation et survie (TGF05) :** $v = \frac{1}{1+i}$ et ${}_kE_x = v^k \frac{l_{x+k}}{l_x}$ (table par génération).
-- **Primes et réserve :** la rente $A$ est versée en fin d'année de $m'+1$ à $m'+n$, les primes sont payées en début d'année pendant $m$ ans, et la réserve prospective à l'instant $t$ vérifie $V_0 = 0$ (elle peut être négative selon les paramètres et s'annule une fois les engagements futurs éteints, c'est-à-dire à partir de $\max(m, m'+n)$, ou au décès de l'assuré).
-- **Approche ML :** normalisation par $A$ (`ModelePrixSurA`), ajout des variables `horizon_total = m' + n` et `ratio_m_n = m / max(n, 1)`, et inclusion de $t$ uniquement pour la réserve.
-"""
-
-
-def afficher_guide_utilisateur():
-    """Encart repliable : méthode de calcul et mode d'emploi résumé."""
-    with st.expander("Guide utilisateur et méthodologie ActuarAI"):
-        st.markdown(GUIDE_ACTUARAI)
-        st.caption(
-            "Le guide utilisateur complet, au format PDF, se télécharge avec le bouton situé "
-            "sous la bannière."
-        )
-
-
-NOM_GUIDE_UTILISATEUR = "guide_utilisateur.pdf"
-
-# Le guide peut être déposé à côté de app.py, dans un sous-dossier, ou dans le
-# dossier depuis lequel Streamlit est lancé.
-EMPLACEMENTS_GUIDE = (
-    NOM_GUIDE_UTILISATEUR,
-    "Guide_utilisateur.pdf",
-    "guide/guide_utilisateur.pdf",
-    "pdf/guide_utilisateur.pdf",
-    "docs/guide_utilisateur.pdf",
-)
-
-
-def chercher_guide():
-    """Renvoie le chemin du guide utilisateur, ou None s'il est introuvable."""
-    dossiers = [Path(__file__).resolve().parent, Path.cwd()]
-    for dossier in dossiers:
-        for relatif in EMPLACEMENTS_GUIDE:
-            chemin = dossier / relatif
-            if chemin.is_file():
-                return chemin
-    return None
+NOM_GUIDE_UTILISATEUR = "Guide utilisateur ActuarAI.pdf"
 
 
 def proposer_guide():
-    """Propose le guide utilisateur au téléchargement."""
-    chemin = chercher_guide()
-    if chemin is None:
-        st.caption(
-            "Guide utilisateur : déposez guide_utilisateur.pdf dans le même dossier que app.py "
-            "pour le proposer au téléchargement."
-        )
+    """Propose le guide utilisateur au téléchargement, s'il est présent."""
+    chemin = Path(__file__).with_name(NOM_GUIDE_UTILISATEUR)
+    if not chemin.exists():
         return
     st.download_button(
         "Télécharger le guide utilisateur (PDF)",
         data=chemin.read_bytes(),
-        file_name="guide_utilisateur_ActuarAI.pdf",
+        file_name="Guide utilisateur ActuarAI.pdf",
         mime="application/pdf",
         help=(
             "Guide complet de l'application : installation, paramètres du contrat, lecture des "
@@ -397,7 +323,6 @@ def main():
     st.set_page_config(page_title="ActuarAI", layout="wide")
     appliquer_style_web()
     proposer_guide()
-    afficher_guide_utilisateur()
 
     try:
         table = charger_table()
@@ -735,18 +660,6 @@ def main():
                 "elle peut aussi être nulle ou négative à l'instant t observé."
             )
 
-            st.markdown("**Matrice de corrélation**")
-            if len(df) >= 5:
-                figure = figure_correlations(df)
-                st.pyplot(figure)
-                plt.close(figure)
-                st.caption(
-                    "Pearson ne mesure que les relations linéaires : une corrélation proche de zéro n'exclut "
-                    "pas une relation non linéaire forte, fréquente ici avec t, m' ou n. La corrélation entre "
-                    "x et generation traduit surtout la disponibilité des âges dans la table TGF05."
-                )
-            else:
-                st.caption("Trop peu de contrats pour une matrice de corrélation fiable.")
 
         st.markdown("**Statistiques descriptives**")
         st.dataframe(resumer_dataset(df).round(2), use_container_width=True)
