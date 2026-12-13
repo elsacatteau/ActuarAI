@@ -14,7 +14,6 @@ Les l_x sont lus dans la colonne de la génération de l'assuré (table par gén
 
 from __future__ import annotations
 
-from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +32,10 @@ AGE_MAX = 120
 GENERATION_MIN = 1900
 GENERATION_MAX = 2005
 ANNEE_DEBUT_TABLE = 1996  # chaque génération commence à l'âge (1996 - génération)
+
+# Année de référence fixe (et non l'année en cours) : les résultats et les exemples du guide
+# restent ainsi identiques d'une année à l'autre.
+ANNEE_REFERENCE = 2026
 
 CHEMIN_TABLE_PAR_DEFAUT = Path(__file__).with_name("tgf05.csv")
 
@@ -99,8 +102,8 @@ class TableTGF05:
 
 
 def generation_outil(x: int, annee: int | None = None) -> int:
-    """Génération déduite de l'âge pour l'outil : année en cours - x, plafonnée à 2005."""
-    annee = annee if annee is not None else date.today().year
+    """Génération déduite de l'âge pour l'outil : année de référence - x, plafonnée à 2005."""
+    annee = annee if annee is not None else ANNEE_REFERENCE
     return min(annee - x, GENERATION_MAX)
 
 

@@ -1,0 +1,10 @@
+cible;modele;R2_CV_moyenne;R2_CV_ecart_type;R2_test;parametres
+prime_unique;Random Forest;0.961;0.022;0.968;{'max_depth': 10, 'n_estimators': 200}
+prime_unique;Gradient Boosting;0.973;0.018;0.986;{'learning_rate': 0.06, 'max_depth': 4, 'n_estimators': 250}
+prime_unique;Ridge polynomial;0.986;0.006;0.971;{'alpha': 0.01}
+prime_annuelle;Random Forest;0.879;0.091;0.892;{'max_depth': 15, 'n_estimators': 120}
+prime_annuelle;Gradient Boosting;0.956;0.035;0.897;{'learning_rate': 0.06, 'max_depth': 2, 'n_estimators': 250}
+prime_annuelle;Ridge polynomial;0.094;0.684;0.545;{'alpha': 10.0}
+provision;Random Forest;0.765;0.334;0.931;{'max_depth': 10, 'n_estimators': 60}
+provision;Gradient Boosting;0.813;0.309;0.975;{'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 250}
+provision;Ridge polynomial;0.724;0.333;0.904;{'alpha': 10.0}

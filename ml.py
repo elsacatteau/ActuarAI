@@ -8,7 +8,7 @@ from sklearn.base import BaseEstimator, RegressorMixin, clone
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import KFold, cross_val_score, learning_curve, train_test_split
+from sklearn.model_selection import KFold, cross_val_predict, cross_val_score, learning_curve, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
@@ -23,9 +23,17 @@ def variables_cible(cible: str) -> list[str]:
 
 
 def preparer_features(df: pd.DataFrame, colonnes: list[str]) -> pd.DataFrame:
+    """Variables d'entrée des modèles : paramètres du contrat + quelques variables calculées."""
     X = df[colonnes].copy()
     X["horizon_total"] = X["m_prime"] + X["n"]
     X["ratio_m_n"] = X["m"] / np.maximum(X["n"], 1)
+    if "t" in X:
+        # La réserve dépend de ce qu'il reste à payer et à recevoir à l'instant t.
+        horizon = np.maximum(X["m"], X["m_prime"] + X["n"])
+        X["annees_restantes"] = horizon - X["t"]
+        X["primes_restantes"] = np.maximum(X["m"] - X["t"], 0)
+        X["rentes_restantes"] = np.clip(X["m_prime"] + X["n"] - X["t"], 0, X["n"])
+        X["t_moins_differe"] = X["t"] - X["m_prime"]
     return X
 
 
@@ -206,3 +214,26 @@ def calculer_courbe_apprentissage(
         scoring="neg_root_mean_squared_error",
     )
     return train_sizes, -train_scores.mean(axis=1), -val_scores.mean(axis=1)
+
+
+def predictions_croisees(
+    df: pd.DataFrame,
+    cible: str,
+    nom_modele: str,
+    n_estimators: int = 120,
+    max_depth: int = 10,
+    learning_rate: float = 0.06,
+    ridge_alpha: float = 1.0,
+    seed: int = 42,
+):
+    """Estimations « honnêtes » : chaque contrat est prédit par un modèle qui ne l'a jamais vu.
+
+    Retourne (valeurs exactes, estimations) pour comparer les deux sur un graphique.
+    """
+    colonnes = variables_cible(cible)
+    X = preparer_features(df, colonnes)
+    y = df[cible].values
+    pipes, _ = _construire_pipes(n_estimators, max_depth, learning_rate, ridge_alpha, seed)
+    n_splits = min(5, max(2, len(df) // 2))
+    kf = KFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    return y, cross_val_predict(pipes[nom_modele], X, y, cv=kf)

@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import Ridge
 
-from actuariat import TableTGF05, generation_outil, prime_annuelle, prime_unique, provision
+from actuariat import ANNEE_REFERENCE, TableTGF05, generation_outil, prime_annuelle, prime_unique, provision
 from dataset import generer_dataset
-from ml import ModelePrixSurA, entrainer_modeles, predire_avec_ml
+from ml import ModelePrixSurA, entrainer_modeles, predictions_croisees, predire_avec_ml, preparer_features, variables_cible
 
 
 def test_reserve_t0_egale_zero():
@@ -53,3 +53,26 @@ def test_pipeline_ml_et_prediction():
         assert cible in preds
         for modele, val in preds[cible].items():
             assert np.isfinite(val), f"Valeur non finie pour {cible} / {modele}"
+
+def test_generation_independante_de_l_annee_en_cours():
+    # L'année de référence est fixe : le résultat ne change pas d'une année à l'autre.
+    assert ANNEE_REFERENCE == 2026
+    assert generation_outil(40) == 1986
+    assert generation_outil(20) == 2005  # plafonnée à 2005
+
+
+def test_variables_temps_restant_pour_la_reserve():
+    table = TableTGF05("tgf05.csv")
+    df = generer_dataset(table, 10, seed=1)
+    X = preparer_features(df, variables_cible("provision"))
+    assert (X["annees_restantes"] >= 0).all()
+    assert (X["primes_restantes"] >= 0).all()
+    assert "annees_restantes" not in preparer_features(df, variables_cible("prime_unique"))
+
+
+def test_predictions_croisees():
+    table = TableTGF05("tgf05.csv")
+    df = generer_dataset(table, 30, seed=3)
+    exact, estime = predictions_croisees(df, "prime_unique", "Random Forest", n_estimators=10)
+    assert exact.shape == estime.shape == (30,)
+    assert np.all(np.isfinite(estime))
