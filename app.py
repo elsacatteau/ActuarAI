@@ -946,15 +946,15 @@ def main():
     with tab3:
         st.markdown(
             "Cette courbe montre **comment l'erreur du modèle évolue quand on lui donne plus de contrats pour apprendre**. "
-            "La courbe bleue est l'erreur sur les contrats déjà vus à l'entraînement, la courbe orange l'erreur sur des contrats inconnus. "
+            "La courbe bleue est l'erreur sur les contrats déjà vus à l'entraînement, la courbe rose l'erreur sur des contrats inconnus. "
             "Une erreur plus basse est meilleure."
         )
         with st.expander("Comment l'interpréter ?"):
             st.markdown(
                 "- **Les deux courbes sont proches et basses** : le modèle apprend bien et généralise bien.\n"
-                "- **La courbe orange reste bien au-dessus de la bleue** : le modèle « apprend par cœur » ses exemples sans bien "
+                "- **La courbe rose reste bien au-dessus de la bleue** : le modèle « apprend par cœur » ses exemples sans bien "
                 "généraliser (*surapprentissage*).\n"
-                "- **La courbe orange descend encore à droite** : donner davantage de contrats améliorerait le modèle."
+                "- **La courbe rose descend encore à droite** : donner davantage de contrats améliorerait le modèle."
             )
         if len(df) < 8:
             st.info("Augmentez la taille du dataset (N ≥ 8) pour afficher la courbe d'apprentissage.")
