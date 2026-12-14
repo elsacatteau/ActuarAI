@@ -4,6 +4,10 @@ Calcul des primes et des réserves d'une **rente viagère temporaire et différ�
 
 Projet de groupe IMAFA 2026-2027 (Polytech Nice-Sophia), réalisé en Python avec une interface Streamlit.
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://actuarai.streamlit.app/)
+
+Application en ligne : [https://actuarai.streamlit.app/](https://actuarai.streamlit.app/)
+
 ## Objectif
 
 Une rente viagère temporaire et différée verse un montant `A` à la fin de chaque année, tant que l'assuré est en vie, pendant `n` ans au plus, après un différé de `m'` ans. Les primes sont payées en début d'année pendant `m` ans.
