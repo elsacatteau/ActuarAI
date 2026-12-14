@@ -4,8 +4,6 @@ Calcul des primes et des réserves d'une **rente viagère temporaire et différ�
 
 Projet de groupe IMAFA 2026-2027 (Polytech Nice-Sophia), réalisé en Python avec une interface Streamlit.
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://actuarai.streamlit.app/)
-
 Application en ligne : [https://actuarai.streamlit.app/](https://actuarai.streamlit.app/)
 
 ## Objectif
